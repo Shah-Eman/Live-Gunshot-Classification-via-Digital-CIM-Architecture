@@ -37,3 +37,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Step 1.3: large calibration set, rebuilt by `make calib_windows`
+sw/quant/calib_windows*.npy
