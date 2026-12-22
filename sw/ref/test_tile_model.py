@@ -501,16 +501,69 @@ class CycleApi(unittest.TestCase):
 
 
 class BpcAndValidation(unittest.TestCase):
-    def test_only_bpc_1_exists(self):
-        CimTile(bpc=1)
-        for bpc in (2, 4, 8):
-            with self.assertRaises(NotImplementedError):
-                CimTile(bpc=bpc)
-            with self.assertRaises(NotImplementedError):
-                bitserial_dot(np.zeros((ROWS, COLS), np.int8), np.zeros(ROWS, np.int8), bpc=bpc)
+    def test_supported_bpc(self):
+        self.assertEqual(tm.SUPPORTED_BPC, (1, 2, 4, 8))
         for bpc in (0, 3, 16, -1):
             with self.assertRaises(ValueError):
                 CimTile(bpc=bpc)
+            with self.assertRaises(ValueError):
+                bitserial_dot(np.zeros((ROWS, COLS), np.int8), np.zeros(ROWS, np.int8), bpc=bpc)
+
+    def test_all_bpc_100k_same_random_inputs(self):
+        g = rng(10)
+        for start in range(0, N_RANDOM, CHUNK):
+            size = min(CHUNK, N_RANDOM - start)
+            W = randint8(g, (size, ROWS, COLS))
+            a = randint8(g, (size, ROWS))
+            want = numpy_reference(W, a)
+            for bpc in (1, 2, 4, 8):
+                with self.subTest(start=start, bpc=bpc):
+                    np.testing.assert_array_equal(bitserial_dot(W, a, bpc=bpc), want)
+
+    def test_all_bpc_edges_and_cycle_boundaries(self):
+        W, a = edge_batch()
+        want = numpy_reference(W, a)
+        _, serial = bitserial_dot(W, a, trace=True)
+        for bpc in (1, 2, 4, 8):
+            clocks = 8 // bpc
+            got, tr = bitserial_dot(W, a, bpc=bpc, trace=True)
+            np.testing.assert_array_equal(got, want)
+            np.testing.assert_array_equal(tr["T"], serial["T"][bpc - 1::bpc])
+            terms = serial["term"].reshape(clocks, bpc, len(a), COLS).sum(axis=1)
+            np.testing.assert_array_equal(tr["term"], terms)
+            for key in ("plane", "P"):
+                shape = (clocks, bpc) if bpc > 1 else (clocks,)
+                np.testing.assert_array_equal(tr[key], serial[key].reshape(*shape, *serial[key].shape[1:]))
+            tile = CimTile(bpc=bpc)
+            for i in range(len(a)):
+                tile.load_weights(W[i])
+                np.testing.assert_array_equal(tile.run(a[i]), want[i])
+                self.assertEqual((tile.cycle, len(tile.trace)), (clocks, clocks))
+                for j, rec in enumerate(tile.trace):
+                    self.assertEqual((rec.cycle, rec.bit_index), (j, j*bpc))
+                    for key in ("term", "T", "P", "plane"):
+                        np.testing.assert_array_equal(getattr(rec, key), tr[key][j, ..., i, :])
+            self.assertEqual((tile.dots_done, tile.total_cycles), (len(a), clocks*len(a)))
+
+    def test_group_step_protocol(self):
+        W, a = tm.worked_example()
+        for bpc in (2, 4, 8):
+            tile = CimTile(bpc)
+            tile.load_weights(W)
+            planes = bit_planes(a.astype(np.int64))
+            with self.assertRaises(ValueError):
+                tile.step(planes[0], 0)
+            with self.assertRaises(TileScheduleError):
+                tile.step(planes[:bpc], 1)
+            for b in range(0, 8, bpc):
+                self.assertFalse(tile.valid)
+                with self.assertRaises(TileScheduleError):
+                    _ = tile.result
+                tile.step(planes[b:b+bpc], b)
+            self.assertTrue(tile.valid)
+            np.testing.assert_array_equal(tile.result, numpy_reference(W, a))
+            with self.assertRaises(TileScheduleError):
+                tile.step(planes[:bpc], 8)
 
     def test_bpc_must_be_a_real_integer(self):
         # True == 1 and 1.0 == 1 in Python; neither may pass as BPC = 1.

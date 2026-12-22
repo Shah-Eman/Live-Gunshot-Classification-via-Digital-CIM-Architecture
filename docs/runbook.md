@@ -651,7 +651,7 @@ and the tile the Python engine model (Step 2.2) is built from.
    MSB subtract.
 2. Give it a parameter `BPC` (bits per cycle) with only `BPC = 1` implemented now, the design of `arith_spec.md` §4.
    `BPC ∈ {2, 4, 8}` (b bit-planes per cycle, b adder trees per column, `8 / b` cycles per dot product) is added in
-   Step 2.5, together with the spec addendum it needs (Decision D24).
+   Step 2.5, together with the spec addendum it needs (Decision D25).
 3. Test it against numpy `W.T @ a` on 100,000 random vectors, plus edge cases:
    all activations −128; all activations +127; all weights −128; all zeros.
 
@@ -1076,7 +1076,7 @@ part of writing the spec. This is the figure your viva turns on.
    - the lint command that must pass with both `FPGA` and `ASIC` defined.
 2. Write the **BPC addendum** to `arith_spec.md` §4 as a new subsection (§4.7): with `BPC = b`, bit-planes `jb … jb+b−1`
    are summed in the same cycle, each shifted by its weight, with the MSB plane still subtracted. The result is
-   identical to `BPC = 1`; only the cycle count changes. Record it as Decision D24. Step 1.2's text is not edited.
+   identical to `BPC = 1`; only the cycle count changes. Record it as Decision D25. Step 1.2's text is not edited.
 3. Extend `tile_model.py` (Step 1.4) to `BPC ∈ {2, 4, 8}` from the addendum and rerun its tests for every `BPC`.
 4. Add the ASIC rungs to the verification ladder (only `docs/diagrams/verification_ladder.png` exists; redraw it as
    `verification_ladder.drawio` first, then export SVG): RTL → Genus netlist (Conformal LEC + gate-level simulation) →
@@ -1938,7 +1938,7 @@ decide in Step 5.1 whether to learn it (add about 5 days) or limit Stage 5 to th
 
 The tracker's Decisions sheet holds D1–D18 with these IDs; `docs/decisions.md` holds the full write-ups. v4 keeps
 every existing ID and meaning, changes the status of some, adds D19–D20 (already written up in `docs/decisions.md`)
-and adds D21–D24:
+and adds D21–D25:
 
 | ID | Decision | Step (v4) | Status in v4 |
 |---|---|---|---|
@@ -1958,7 +1958,8 @@ and adds D21–D24:
 | D21 | Complete model first, hardware built once for the frozen model; ASIC as a full milestone | this runbook | new, to record |
 | D22 | Window placement (recommended: 0.5 s input, 0.40 s of real audio, the last 0.10 s zeroed for every source); the length itself is D6 | 1.6 | new, open |
 | D23 | Final test sessions (recommended: every clip with `session_id` `c3gd_nj_farm_2` or `edge-day2`, background included, plus 15% of the remaining background sessions) | 1.6 | new, open |
-| D24 | `BPC` addendum to `arith_spec.md` §4 and the `STORAGE` parameter | 2.5 | new, open |
+| D24 | Hardware model selection | 1.8–1.9 | proposed |
+| D25 | `BPC` addendum to `arith_spec.md` §4 and the `STORAGE` parameter | 2.5 | proposed |
 
 ---
 

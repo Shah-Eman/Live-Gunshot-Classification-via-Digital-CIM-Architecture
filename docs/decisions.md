@@ -254,3 +254,30 @@ checked against the file once it exists:
 3. The per-layer table printed by `cnn1d.py` reproduces §5.1 exactly: 15,008 weights, 85 biases and 2,731,168 MACs.
 
 If any of these fails, either the model or the spec is wrong, and it is fixed before anything else is built.
+
+---
+
+## D25. Parallel bit-planes and the weight storage boundary
+
+| Field | Value |
+|---|---|
+| Step | 2.5, [arithmetic §4.7](arith_spec.md#47-multiple-bit-planes-per-cycle-d25) and [RTL rules](rtl_rules.md) |
+| Status | Proposed for team sign-off. Python implementation available for review. |
+| Related decision | D24 is reserved for hardware model selection in Steps 1.8–1.9. |
+
+Keep BPC=1 as the serial reference. Allow BPC=2, 4 and 8 with independent
+plane sums, absolute shifts, subtraction of plane 7 and one accumulator
+update per group. Reusing one adder tree over b subcycles would keep the
+serial latency. Parallel trees trade area and combinational delay for fewer
+chunk clocks. The numerical result and model files remain unchanged.
+
+Keep storage selection independent of BPC behind `rtl/core/weight_store.sv`.
+Use `lutram` for distributed FPGA storage, `ff` and `latch` for the two cell
+implementations, and `macro` for the SRAM-CIM model. Verify each implemented
+configuration against the same integer vectors. A single-plane macro needs
+parallel compute capability or equivalent replicated hardware before it can
+claim BPC>1. Unsupported combinations must fail the build.
+
+Review by independently working through the §7 example at BPC=2 and
+comparing the four intermediate T values with §4.7. Two team members
+must record their own calculations before this review gate is closed.
