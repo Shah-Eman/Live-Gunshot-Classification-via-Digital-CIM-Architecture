@@ -1,0 +1,174 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1310" viewBox="0 0 1600 1310" role="img">
+  <title>From microphone samples to a class ID</title>
+  <desc>System draft    /    Nexys A7-100T    /    external I²S microphone    /    16 kHz mono PCM    /    live capture and host-driven verification</desc>
+  <defs>
+    <marker id="a20599D" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#20599D" />
+    </marker>
+    <marker id="a067A70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#067A70" />
+    </marker>
+    <marker id="a6251A0" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#6251A0" />
+    </marker>
+    <marker id="aA65119" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#A65119" />
+    </marker>
+    <marker id="a142F46" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#142F46" />
+    </marker>
+    <marker id="a405A70" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#405A70" />
+    </marker>
+  </defs>
+  <rect width="1600" height="1310" fill="#F3F6F9" />
+  <rect x="0" y="0" width="1600" height="126" rx="0" fill="#142F46" stroke="none" stroke-width="1.5" />
+  <text x="44" y="53.4" fill="#FFFFFF" font-family="DejaVu Sans" font-size="34" font-weight="bold" xml:space="preserve" text-anchor="start">From microphone samples to a class ID</text>
+  <text x="46" y="94.8" fill="#D9E7F3" font-family="DejaVu Sans" font-size="18" font-weight="normal" xml:space="preserve" text-anchor="start">System draft    /    Nexys A7-100T    /    external I²S microphone    /    16 kHz mono PCM    /    live capture and host-driven verification</text>
+  <text x="1550" y="46.6" fill="#84E4CB" font-family="DejaVu Sans" font-size="16" font-weight="bold" xml:space="preserve" text-anchor="end">CIM    /    STEP 2.1     •     02</text>
+  <rect x="30" y="147" width="1540" height="500" rx="14" fill="#FFFFFF" stroke="#D6E1E9" stroke-width="1.5" />
+  <text x="52" y="183.35" fill="#142F46" font-family="DejaVu Sans" font-size="21" font-weight="bold" xml:space="preserve" text-anchor="start">01    Capture continuously, mark windows on a trigger</text>
+  <text x="1545" y="181.25" fill="#597185" font-family="DejaVu Sans" font-size="15" font-weight="normal" xml:space="preserve" text-anchor="end">Blue = audio clock    •    Purple = clock crossing    •    Green = system clock</text>
+  <rect x="55" y="230" width="222" height="112" rx="12" fill="#E5EFFC" stroke="#20599D" stroke-width="1.5" />
+  <text x="166.0" y="259.3" fill="#20599D" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">I²S microphone</text>
+  <text x="166.0" y="288.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">External Pmod</text>
+  <text x="166.0" y="312.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Serial audio source</text>
+  <rect x="365" y="230" width="225" height="112" rx="12" fill="#E5EFFC" stroke="#20599D" stroke-width="1.5" />
+  <text x="477.5" y="259.3" fill="#20599D" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">I²S receiver</text>
+  <text x="477.5" y="288.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">BCLK and word select</text>
+  <text x="477.5" y="312.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Align signed PCM</text>
+  <rect x="678" y="230" width="209" height="112" rx="0" fill="#EFEAFC" stroke="#6251A0" stroke-width="1.5" />
+  <rect x="684" y="231" width="2" height="110" rx="0" fill="#6251A0" stroke="none" stroke-width="1.5" />
+  <text x="782.5" y="259.3" fill="#6251A0" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Async FIFO</text>
+  <text x="782.5" y="288.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Sample crossing</text>
+  <text x="782.5" y="312.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Ready / valid</text>
+  <rect x="975" y="230" width="210" height="112" rx="0" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <rect x="981" y="231" width="2" height="110" rx="0" fill="#067A70" stroke="none" stroke-width="1.5" />
+  <text x="1080.0" y="259.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">PCM stream</text>
+  <text x="1080.0" y="288.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">16 kHz mono</text>
+  <text x="1080.0" y="312.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Sample index</text>
+  <rect x="1273" y="230" width="270" height="112" rx="12" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <text x="1408.0" y="259.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Event detector</text>
+  <text x="1408.0" y="288.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Energy threshold</text>
+  <text x="1408.0" y="312.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Refractory: 1,600</text>
+  <polyline points="277,286.0 365,286.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="321.0" y="273.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">SD • 1 b</text>
+  <polyline points="590,286.0 678,286.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="634.0" y="273.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">16 b</text>
+  <polyline points="887,286.0 975,286.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="931.0" y="273.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">16 b</text>
+  <polyline points="1185,286.0 1273,286.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="1229.0" y="273.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">16 b</text>
+  <polyline points="477.5,230 477.5,214 166,214 166.0,230" stroke="#20599D" fill="none" marker-end="url(#a20599D)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="324.0" y="206.05" fill="#20599D" font-family="DejaVu Sans" font-size="13" font-weight="bold" xml:space="preserve" text-anchor="middle">BCLK + WS   /   1 bit each</text>
+  <rect x="940" y="429" width="280" height="128" rx="0" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <rect x="946" y="430" width="2" height="126" rx="0" fill="#067A70" stroke="none" stroke-width="1.5" />
+  <text x="1080.0" y="458.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Circular PCM store</text>
+  <text x="1080.0" y="487.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">8,192 × signed 16 bits</text>
+  <text x="1080.0" y="511.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Write continuously</text>
+  <text x="1080.0" y="535.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Read by start pointer</text>
+  <rect x="1276" y="429" width="267" height="128" rx="0" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <rect x="1282" y="430" width="2" height="126" rx="0" fill="#067A70" stroke="none" stroke-width="1.5" />
+  <text x="1409.5" y="458.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Window descriptors</text>
+  <text x="1409.5" y="487.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Start = trigger − 640</text>
+  <text x="1409.5" y="511.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Track overlaps</text>
+  <text x="1409.5" y="535.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Replace if preempted</text>
+  <polyline points="1080.0,342 1080.0,429" stroke="#067A70" fill="none" marker-end="url(#a067A70)" stroke-width="2.5" />
+  <text x="1094" y="382.75" fill="#067A70" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="start">16 b + valid</text>
+  <polyline points="1294.6,342 1294.69,429" stroke="#6251A0" fill="none" marker-end="url(#a6251A0)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="1426.0" y="362.25" fill="#6251A0" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">Fire / replace • 1 b each</text>
+  <text x="1426.0" y="401.25" fill="#6251A0" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">Index • 13 b</text>
+  <polyline points="1276,493.0 1220,493.0" stroke="#6251A0" fill="none" marker-end="url(#a6251A0)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="1248.0" y="480.4" fill="#6251A0" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">13 b</text>
+  <rect x="589" y="429" width="265" height="128" rx="12" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <text x="721.5" y="458.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Window gain</text>
+  <text x="721.5" y="487.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Peak over 6,400 values</text>
+  <text x="721.5" y="511.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Shift by k = 0…10</text>
+  <text x="721.5" y="535.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Saturate to int16</text>
+  <rect x="222" y="429" width="278" height="128" rx="12" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <text x="361.0" y="458.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Input conversion</text>
+  <text x="361.0" y="487.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Append 1,600 zeros</text>
+  <text x="361.0" y="511.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Quantize with s_in</text>
+  <text x="361.0" y="535.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Clamp to signed int8</text>
+  <polyline points="940,493.0 854,493.0" stroke="#067A70" fill="none" marker-end="url(#a067A70)" stroke-width="2.5" />
+  <text x="897.0" y="478.75" fill="#067A70" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">16 b</text>
+  <polyline points="589,493.0 500,493.0" stroke="#067A70" fill="none" marker-end="url(#a067A70)" stroke-width="2.5" />
+  <text x="544.5" y="478.75" fill="#067A70" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">16 b</text>
+  <text x="62" y="393.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="start">Read the second row from right to left. The detector marks time.</text>
+  <text x="62" y="419.6" fill="#405A70" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="start">The ring receives every sample, including the audio before the trigger.</text>
+  <rect x="540" y="579" width="100" height="37" rx="0" fill="#20599D" stroke="none" stroke-width="1.5" />
+  <text x="590.0" y="602.75" fill="#FFFFFF" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">640</text>
+  <rect x="640" y="579" width="710" height="37" rx="0" fill="#067A70" stroke="none" stroke-width="1.5" />
+  <text x="995.0" y="602.75" fill="#FFFFFF" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">5,760 samples from trigger</text>
+  <rect x="1350" y="579" width="190" height="37" rx="0" fill="#405A70" stroke="none" stroke-width="1.5" />
+  <text x="1445.0" y="602.75" fill="#FFFFFF" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">1,600 zeros</text>
+  <text x="577.0" y="634.05" fill="#405A70" font-family="DejaVu Sans" font-size="13" font-weight="normal" xml:space="preserve" text-anchor="middle">−40 ms</text>
+  <text x="758.0" y="634.05" fill="#405A70" font-family="DejaVu Sans" font-size="13" font-weight="normal" xml:space="preserve" text-anchor="middle">0 ms   /   trigger</text>
+  <text x="1350.0" y="634.05" fill="#405A70" font-family="DejaVu Sans" font-size="13" font-weight="normal" xml:space="preserve" text-anchor="middle">+360 ms</text>
+  <text x="1496.0" y="634.05" fill="#405A70" font-family="DejaVu Sans" font-size="13" font-weight="normal" xml:space="preserve" text-anchor="middle">+460 ms</text>
+  <rect x="30" y="672" width="1540" height="390" rx="14" fill="#FFFFFF" stroke="#D6E1E9" stroke-width="1.5" />
+  <text x="52" y="708.35" fill="#142F46" font-family="DejaVu Sans" font-size="21" font-weight="bold" xml:space="preserve" text-anchor="start">02    Run the frozen network, then report the result</text>
+  <text x="1545" y="706.25" fill="#597185" font-family="DejaVu Sans" font-size="15" font-weight="normal" xml:space="preserve" text-anchor="end">87,084 predicted engine clocks    •    Capture and UART excluded</text>
+  <rect x="58" y="766" width="270" height="126" rx="0" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <rect x="64" y="767" width="2" height="124" rx="0" fill="#067A70" stroke="none" stroke-width="1.5" />
+  <text x="193.0" y="795.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Input bank A</text>
+  <text x="193.0" y="824.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">8,000 × int8</text>
+  <text x="193.0" y="848.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Live or host vector</text>
+  <text x="193.0" y="872.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Start when complete</text>
+  <rect x="435" y="766" width="300" height="126" rx="12" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <text x="585.0" y="795.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">CIM engine</text>
+  <text x="585.0" y="824.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">16 × 16 tile + int32 acc</text>
+  <text x="585.0" y="848.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">A/B buffers • requantize</text>
+  <text x="585.0" y="872.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Pool → GAP → dense</text>
+  <rect x="832" y="766" width="195" height="126" rx="12" fill="#DDF4EF" stroke="#067A70" stroke-width="1.5" />
+  <text x="929.5" y="795.3" fill="#067A70" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Argmax</text>
+  <text x="929.5" y="824.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Signed scan</text>
+  <text x="929.5" y="848.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">First max wins</text>
+  <text x="929.5" y="872.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Class 0…4</text>
+  <rect x="1121" y="766" width="193" height="126" rx="12" fill="#FFF0DD" stroke="#A65119" stroke-width="1.5" />
+  <text x="1217.5" y="795.3" fill="#A65119" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Host link</text>
+  <text x="1217.5" y="824.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Packet framing</text>
+  <text x="1217.5" y="848.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">UART TX / RX</text>
+  <text x="1217.5" y="872.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Board wrapper</text>
+  <rect x="1401" y="766" width="144" height="126" rx="12" fill="#FFF0DD" stroke="#A65119" stroke-width="1.5" />
+  <text x="1473.0" y="795.3" fill="#A65119" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Host PC</text>
+  <text x="1473.0" y="824.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Load model</text>
+  <text x="1473.0" y="848.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Read scores</text>
+  <text x="1473.0" y="872.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">Check RTL</text>
+  <polyline points="328,829.0 435,829.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="381.5" y="816.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">128 b</text>
+  <polyline points="735,829.0 832,829.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="783.5" y="816.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">5×8 b</text>
+  <polyline points="1027,829.0 1121,829.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="1074.0" y="816.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">3 b ID</text>
+  <polyline points="1314,829.0 1401,829.0" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="1357.5" y="816.9" fill="#405A70" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">TX 1 b</text>
+  <polyline points="361.0,557 361,586 42,586 42,829 58,829.0" stroke="#067A70" fill="none" marker-end="url(#a067A70)" stroke-width="2.5" />
+  <text x="85" y="615.75" fill="#067A70" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="start">8 bits per sample + valid</text>
+  <polyline points="1473.0,892 1473,925 1217.5,925 1217.5,892" stroke="#A65119" fill="none" marker-end="url(#aA65119)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="1357.5" y="914.9" fill="#A65119" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">RX • 1 b</text>
+  <rect x="58" y="939" width="356" height="92" rx="0" fill="#EFEAFC" stroke="#6251A0" stroke-width="1.5" />
+  <rect x="64" y="940" width="2" height="90" rx="0" fill="#6251A0" stroke="none" stroke-width="1.5" />
+  <text x="236.0" y="968.3" fill="#6251A0" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">Resident parameters</text>
+  <text x="236.0" y="997.6" fill="#142F46" font-family="DejaVu Sans" font-size="16" font-weight="normal" xml:space="preserve" text-anchor="middle">960 rows + 117 table words</text>
+  <polyline points="414,985.0 585,985 585.0,892" stroke="#6251A0" fill="none" marker-end="url(#a6251A0)" stroke-width="2.5" />
+  <text x="501.5" y="963.4" fill="#6251A0" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">2,048 b slot</text>
+  <text x="501.5" y="1009.9" fill="#6251A0" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">16 × 56 b table</text>
+  <polyline points="1169.25,892 1169.25,1046 236,1046 236.0,1031" stroke="#6251A0" fill="none" marker-end="url(#a6251A0)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="895.0" y="1030.25" fill="#6251A0" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">Preload only   •   128 b row or 56 b entry</text>
+  <polyline points="684.0,892 684,961 1259.96,961 1259.96,892" stroke="#405A70" fill="none" marker-end="url(#a405A70)" stroke-width="2.5" />
+  <text x="925.0" y="944.75" fill="#405A70" font-family="DejaVu Sans" font-size="15" font-weight="bold" xml:space="preserve" text-anchor="middle">5 × 8 b logits and 64 b counter reads</text>
+  <polyline points="1178.9,766 1178.9,735 284.8,735 284.79999999999995,766" stroke="#6251A0" fill="none" marker-end="url(#a6251A0)" stroke-width="2.5" stroke-dasharray="7 5" />
+  <text x="750.0" y="726.9" fill="#6251A0" font-family="DejaVu Sans" font-size="14" font-weight="bold" xml:space="preserve" text-anchor="middle">Test mode   /   inject signed bytes while idle   /   8 b + valid</text>
+  <rect x="30" y="1084" width="1540" height="195" rx="14" fill="#FFFFFF" stroke="#D6E1E9" stroke-width="1.5" />
+  <text x="52" y="1120.35" fill="#142F46" font-family="DejaVu Sans" font-size="21" font-weight="bold" xml:space="preserve" text-anchor="start">03    Read the interfaces</text>
+  <text x="1545" y="1118.25" fill="#597185" font-family="DejaVu Sans" font-size="15" font-weight="normal" xml:space="preserve" text-anchor="end">Solid = data    •    Dashed = commands, clocks or pointers    •    Double bar = state</text>
+  <text x="199.5" y="1160.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">0   pistol_9mm</text>
+  <text x="498.5" y="1160.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">1   revolver_38spl</text>
+  <text x="797.5" y="1160.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">2   rifle_556_223</text>
+  <text x="1096.5" y="1160.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">3   shotgun_12ga</text>
+  <text x="1395.5" y="1160.8" fill="#142F46" font-family="DejaVu Sans" font-size="18" font-weight="bold" xml:space="preserve" text-anchor="middle">4   background</text>
+  <rect x="53" y="1190" width="1493" height="60" rx="8" fill="#142F46" stroke="none" stroke-width="1.5" />
+  <text x="799.5" y="1225.45" fill="#FFFFFF" font-family="DejaVu Sans" font-size="17" font-weight="bold" xml:space="preserve" text-anchor="middle">Host preload → capture or inject → start → registered class and counters → UART readout.  No weight writes during inference.</text>
+</svg>
