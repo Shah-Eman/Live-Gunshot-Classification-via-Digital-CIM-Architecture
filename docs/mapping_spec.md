@@ -62,9 +62,19 @@ Use §6 widths and sign-extend before shifts. With BPC = bpc, combine
 bpc consecutive terms per cycle including the negative sign for bit 7.
 The first chunk selects bias instead of prior acc, so there is no separate
 bias cycle. No rounding, truncation or saturation between chunks.
-Requantization uses the signed wide expression
-`(acc*m0 + (1 << (n-1))) >>> n`, then clamps to [0,127] for conv/GAP or
-[−128,127] for dense. No softmax. GAP sums all 62 post-ReLU positions
+Requantization uses the following signed, wide pseudocode:
+
+```text
+r = acc*m0 + (1 << (n-1))
+q = r >> n
+```
+
+Here `>>` means **arithmetic right shift** (arithmetic spec §3.4).
+Fill vacated bits with the sign bit so that `q = floor(r / 2^n)`, even for negative
+values. For example, `-3 >> 1` gives −2. In SystemVerilog use
+`$signed(r) >>> n` with a sufficiently wide signed intermediate and
+rounding constant. SystemVerilog `>>` zero-fills. Clamp q to [0,127]
+for conv/GAP or [−128,127] for dense. No softmax. GAP sums all 62 post-ReLU positions
 in int32 and incorporates 1/62 in the multiplier per §5.6. Scan logits
 0 through 4, updating only on strict greater-than.
 
@@ -312,9 +322,26 @@ oldest sample after capture. Queue descriptors and flag overruns. Verify
 worst-case host/service timing in Step 4.7. The host can also preload
 parameters and inject a test vector independently of the microphone.
 
-**Review handoff.** Run `python3 sw/engine_model/check_schedule.py` for
-the timing and port checks. Compare tile partials, pre-requant accumulators,
-int8 outputs and logits against Step 1.5. A non-author must still trace slot
+### Reproduce the checks
+
+From the repository root, with NumPy installed:
+
+```sh
+python3 sw/engine_model/check_schedule.py
+make emit_quick VECTOR_WINDOWS=
+python3 sw/engine_model/check_replay.py
+```
+
+The first command checks predicted timing and port availability across
+32 builds. The second regenerates eight quick inputs and expected tensors
+from the current integer archive. The third reads those packed files and
+recomputes each layer by slot using wide integer dot products. It compares
+accumulators, pooled and requantized outputs, logits and class IDs. It
+counts logical reads from the address sequence and compares them to §5.
+These are calculated counts. No RTL counters or bit-plane partials are
+observed. Per-cycle tile verification remains separate.
+
+**Review handoff.** A non-author must still trace slot
 17, both chunk halves of a conv3 tap, the last masked wave and every A/B
 swap on the editable layer map. Confirm storage and timing after synthesis.
 
