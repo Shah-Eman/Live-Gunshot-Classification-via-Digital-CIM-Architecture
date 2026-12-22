@@ -1,0 +1,26 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '<python>/lib/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '~/.local/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at <python>/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797909291
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from ~/.local/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.54
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_cim_tile.compare (1/1)
+    95.00ns WARNING  cocotb.regression                  test_cim_tile.compare failed
+                                                        Traceback (most recent call last):
+                                                          File "./tb/test_cim_tile.py", line 83, in compare
+                                                            await run(0,0)
+                                                          File "./tb/test_cim_tile.py", line 69, in run
+                                                            assert (sums>>(320*(3*p+j)))&MASK==target, (i,k,p,j,'group mismatch')
+                                                        AssertionError: (0, 0, 3, 0, 'group mismatch')
+                                                        assert ((518586613838009803...9387761129678176256 >> (320 * ((3 * 3) + 0))) & 213598703592091008...0550022962086936575) == 201317827165502508...0973793316887326464
+    95.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** test_cim_tile.compare          FAIL          95.00           0.09       1033.25  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 95.00           0.10        997.93  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
+make: *** [~/.local/lib/python3.12/site-packages/cocotb_tools/makefiles/simulators/Makefile.verilator:74: results.xml] Error 1
