@@ -1,5 +1,6 @@
 # Makefile for CIM FYP project
-# Targets: test_py, tile_demo, model_table, train_quick, step16_checks, sim, synth, bit, clean
+# Targets: calib_windows, quantize, quantize_provisional, verify_model_int, explain_conv1,
+#          test_py, tile_demo, model_table, train_quick, step16_checks, sim, synth, bit, clean
 # Usage:   make test_py                  (Python tests, no tools needed beyond numpy)
 #          make tile_demo                (print the spec section 7 worked example)
 #          make model_table              (per-layer table of cnn1d.py, checked against spec 5.1)
@@ -28,14 +29,16 @@ RTL_CORE := $(wildcard rtl/core/*.sv) $(wildcard rtl/common/*.sv) $(wildcard rtl
 RTL_BOARD := $(wildcard rtl/board/$(BOARD)/*.sv)
 RTL := $(RTL_CORE) $(RTL_BOARD)
 
+.PHONY: calib_windows quantize quantize_provisional verify_model_int explain_conv1
 .PHONY: test_py tile_demo model_table train_quick sim synth bit clean \
         test_frontend windows scan splits check_splits check_windows listen step16_checks
 
 # ------------------------------------------------------------------
-# Python tests (Step 1.4 tile model; later steps add their tests here)
+# Python tests for the integer reference, tile model and quantizer
 # ------------------------------------------------------------------
 test_py:
 	$(PYTHON) -m unittest discover -s sw/ref -p 'test_*.py' -v
+	$(PYTHON) -m unittest discover -s sw/quant -p 'test_*.py' -v
 
 # Print the arith_spec.md section 7 worked example, cycle by cycle
 tile_demo:
@@ -94,6 +97,31 @@ model_table:
 # Quick sanity-check model; never quote its accuracy
 train_quick:
 	$(PYTHON) sw/models/train_quick.py --manifest "$(MANIFEST)" --edge-labels "$(EDGE_LABELS_ONLY)"
+
+# ------------------------------------------------------------------
+# Quantization and the integer reference (Step 1.3)
+# ------------------------------------------------------------------
+CALIB ?= sw/quant/calib_windows.npy
+
+# Real calibration windows (needs the dataset and Keras, like train_quick)
+calib_windows:
+	$(PYTHON) sw/quant/make_calib_windows.py --manifest "$(MANIFEST)" --edge-labels "$(EDGE_LABELS_ONLY)" --out "$(CALIB)"
+
+# model_quick.keras -> sw/quant/model_int.npz, calibrated on real windows
+quantize:
+	$(PYTHON) sw/quant/quantize.py --calib "$(CALIB)"
+
+# Same, on synthetic windows: the file is marked PROVISIONAL. Use only until real windows exist.
+quantize_provisional:
+	$(PYTHON) sw/quant/quantize.py --synthetic-calib 1000
+
+# Re-run the spec's self-checks (m0/n ranges, bias rule 6.3, worst-case acc) on an existing file
+verify_model_int:
+	$(PYTHON) sw/quant/quantize.py --verify sw/quant/model_int.npz
+
+# Hand-check helper: every product, the sum and the requantization of conv1 output (position 0, channel 0)
+explain_conv1:
+	$(PYTHON) sw/ref/ref_int.py sw/quant/model_int.npz --explain conv1 0 0
 
 # ------------------------------------------------------------------
 # Simulation (cocotb + Icarus Verilog)
