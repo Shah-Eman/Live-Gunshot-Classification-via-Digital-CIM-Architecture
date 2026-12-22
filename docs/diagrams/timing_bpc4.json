@@ -1,0 +1,88 @@
+{
+  "signal": [
+    {
+      "name": "clk",
+      "wave": "p..."
+    },
+    {
+      "name": "slot",
+      "wave": "=...",
+      "data": [
+        "59   (ready = 1)"
+      ]
+    },
+    {
+      "name": "group_valid",
+      "wave": "1.0."
+    },
+    {
+      "name": "bit_idx",
+      "wave": "==xx",
+      "data": [
+        "0",
+        "4"
+      ]
+    },
+    {
+      "name": "planes",
+      "wave": "==xx",
+      "data": [
+        "0-3",
+        "4-7"
+      ]
+    },
+    {
+      "name": "a_bits (hex)",
+      "wave": "==xx",
+      "data": [
+        "000C000E0008000E",
+        "0005000C000C000C"
+      ]
+    },
+    {
+      "name": "group_accept",
+      "wave": "1.0."
+    },
+    {
+      "name": "delta",
+      "wave": "==xx",
+      "data": [
+        "40",
+        "-576"
+      ]
+    },
+    {},
+    {
+      "name": "next_q",
+      "wave": "===.",
+      "data": [
+        "0",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "name": "busy",
+      "wave": "010."
+    },
+    {
+      "name": "col 0 t_q",
+      "wave": "===.",
+      "data": [
+        "0",
+        "40",
+        "-536"
+      ]
+    },
+    {
+      "name": "psum_valid",
+      "wave": "0.10"
+    }
+  ],
+  "head": {
+    "text": "BPC 4   /   Signed dot product"
+  },
+  "config": {
+    "hscale": 5
+  }
+}

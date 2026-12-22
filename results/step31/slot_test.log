@@ -1,0 +1,9 @@
+slot=59 idx=0 T=      0 valid=0
+slot=59 idx=2 T=     40 valid=0
+slot=59 idx=4 T=    232 valid=0
+slot=59 idx=6 T=   -536 valid=1
+PASS depth 60, BPC 2, LUTRAM, piped tree
+- tb/slot_test.sv:64: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 133ps; walltime 0.001 s; speed 263.953 ns/s
+- Verilator: cpu 0.001 s on 1 threads; allocated 2 MB
