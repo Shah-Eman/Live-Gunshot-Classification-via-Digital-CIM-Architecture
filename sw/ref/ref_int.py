@@ -333,6 +333,14 @@ def load_model_int(path: str | Path) -> IntModel:
         model = IntModel(layers=layers, gap_m0=z["gap_m0"], gap_n=z["gap_n"],
                          s_in=float(z["s_in"]), meta=meta)
     validate_model(model)
+    # Direct consumers (including RTL vector generation) can bypass the exporter.
+    for name, layer in layers.items():
+        limit = INT32_MAX - 16_256 * layer["W"].shape[1]
+        if np.any(np.abs(layer["bias"].astype(np.int64)) > limit):
+            raise ValueError(f"{name}: bias violates spec 6.3")
+    for pair in (model.gap_m0, model.gap_n):
+        if np.any(pair != pair[0]):
+            raise ValueError("gap: all channels must share one (m0, n) per spec 5.6")
     return model
 
 

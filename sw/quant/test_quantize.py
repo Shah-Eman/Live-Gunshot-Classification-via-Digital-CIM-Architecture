@@ -301,6 +301,11 @@ class Calibration(unittest.TestCase):
         with self.assertRaises(Q.ExportError):
             Q.activation_scales(wts, Q.synthetic_windows(10, seed=5), 99.99, "fullscale")
 
+    def test_invalid_percentile(self):
+        for pct in (0, -1, 101, float("nan")):
+            with self.assertRaises(Q.ExportError):
+                Q.activation_scales({}, np.empty((0, 8000)), pct, "fullscale")
+
     def test_load_calibration_validation(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "w.npy"
@@ -309,7 +314,8 @@ class Calibration(unittest.TestCase):
             self.assertEqual(Q.load_calibration(p, 3, 1).shape, (3, 8000))                 # subsampled
             np.save(p, np.zeros((5, 8000, 1), np.float32))
             self.assertEqual(Q.load_calibration(p, 1000, 1).shape, (5, 8000))
-            for bad in (np.zeros((5, 7999), np.float32), np.full((2, 8000), 1.5, np.float32),
+            for bad in (np.empty((0, 8000), np.float32), np.zeros((1, 8000), np.int16),
+                        np.zeros((5, 7999), np.float32), np.full((2, 8000), 1.5, np.float32),
                         np.full((2, 8000), np.nan, np.float32)):
                 np.save(p, bad)
                 with self.assertRaises(Q.ExportError):
@@ -401,6 +407,20 @@ class EndToEnd(unittest.TestCase):
             for k in R.LAYER_ARRAYS:
                 np.testing.assert_array_equal(m2.layers[name][k], self.model.layers[name][k])
 
+    def test_loader_rejects_invalid_hardware_parameters(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bad.npz"
+            Q.save_npz(path, self.model, self.scales, self.extra,
+                       {"calib_source": "test", "percentile": 99.99, "n_windows": len(self.windows)})
+            with np.load(path) as data:
+                original = dict(data)
+            for field in ("gap_m0", "gap_n", "conv3_bias"):
+                changed = original[field].copy()
+                changed[-1] = -2147483648 if field == "conv3_bias" else int(changed[0]) ^ 1
+                np.savez(path, **{**original, field: changed})
+                with self.subTest(field=field), self.assertRaises(ValueError):
+                    R.load_model_int(path)
+
     def test_npz_round_trip(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "model_int.npz"
@@ -488,6 +508,17 @@ class KerasWeights(unittest.TestCase):
         want = np.asarray(model.predict(win[..., None], verbose=0), dtype=np.float64)
         got = Q.float_forward(self.w, win)["logits"]
         np.testing.assert_allclose(got, want, rtol=1e-3, atol=1e-3)
+
+    def test_incompatible_architecture_with_same_weights(self):
+        with zipfile.ZipFile(QUICK) as archive:
+            raw = archive.read("config.json")
+        for index, key, value in [(0, "batch_shape", [None, 3200, 1]),
+                                  (1, "strides", [4]), (2, "pool_size", [2]),
+                                  (7, "activation", "softmax")]:
+            cfg = json.loads(raw)
+            cfg["config"]["layers"][index]["config"][key] = value
+            with self.subTest(key=key), self.assertRaises(KW.WeightsFormatError):
+                KW._check_architecture(cfg)
 
     def test_rejects_garbage(self):
         with tempfile.TemporaryDirectory() as d:

@@ -43,6 +43,11 @@ from pathlib import Path
 
 import numpy as np
 
+REF_DIR = str(Path(__file__).resolve().parents[1] / "ref")
+if REF_DIR not in sys.path:
+    sys.path.insert(0, REF_DIR)
+from ref_int import CONVS, INPUT_LEN, NUM_CLASSES, POOL  # noqa: E402
+
 _WEIGHTED = {"Conv1D": "conv1d", "Dense": "dense"}
 
 
@@ -208,6 +213,35 @@ def _weighted_layers(config: dict) -> list[tuple[str, str, str]]:
     return out
 
 
+def _check_architecture(config: dict) -> None:
+    """Weight shapes alone cannot distinguish different strides or window lengths."""
+
+    pool = ("MaxPooling1D", dict(pool_size=[POOL], strides=[POOL], padding="valid"))
+    expected = [("InputLayer", {})]
+    for name, (k, stride, padding, _, channels) in CONVS.items():
+        expected.append(("Conv1D", dict(name=name, kernel_size=[k], filters=channels,
+                                        strides=[stride], padding=padding, activation="relu",
+                                        dilation_rate=[1], groups=1)))
+        if name in ("conv1", "conv2"):
+            expected.append(pool)
+    expected.extend([("GlobalAveragePooling1D", dict(keepdims=False)),
+                     ("Dense", dict(name="dense", units=NUM_CLASSES, activation="linear"))])
+    layers = config["config"]["layers"]
+    if [layer["class_name"] for layer in layers] != [kind for kind, _ in expected]:
+        raise WeightsFormatError("layer sequence differs from spec 5.1")
+    inp = layers[0]["config"]
+    shape = inp.get("batch_shape") or inp.get("batch_input_shape") or []
+    if shape[1:] != [INPUT_LEN, 1]:
+        raise WeightsFormatError(f"expected input ({INPUT_LEN}, 1), got {shape}")
+    for layer, (kind, fields) in zip(layers, expected):
+        cfg = layer["config"]
+        if cfg.get("data_format", "channels_last") != "channels_last":
+            raise WeightsFormatError(f"{kind}: expected channels_last")
+        for key, value in fields.items():
+            if cfg.get(key) != value:
+                raise WeightsFormatError(f"{kind}: expected {key}={value}, got {cfg.get(key)}")
+
+
 def load_keras_weights(path: str | Path) -> dict[str, dict[str, np.ndarray]]:
     """Kernels and biases of a `.keras` model: `{layer name: {"kernel", "bias"}}`.
 
@@ -215,6 +249,7 @@ def load_keras_weights(path: str | Path) -> dict[str, dict[str, np.ndarray]]:
     """
     with zipfile.ZipFile(path) as z:
         config = json.loads(z.read("config.json"))
+        _check_architecture(config)
         h5_bytes = z.read("model.weights.h5")
     try:
         arrays = _read_all_builtin(h5_bytes)

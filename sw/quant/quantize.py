@@ -71,7 +71,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "ref"))
 
-from keras_weights import load_keras_weights  # noqa: E402
+from keras_weights import WeightsFormatError, load_keras_weights  # noqa: E402
 import ref_int  # noqa: E402
 from ref_int import (  # noqa: E402
     CONVS, DENSE_IN, GAP_LEN, INPUT_LEN, INT32_MAX, INT32_MIN, M0_MAX, M0_MIN, N_MAX, N_MIN,
@@ -220,6 +220,8 @@ def load_calibration(path: str | Path, max_windows: int, seed: int) -> np.ndarra
         w = w[..., 0]
     if w.ndim != 2 or w.shape[1] != INPUT_LEN:
         raise ExportError(f"calibration windows must have shape (N, {INPUT_LEN}), got {w.shape}")
+    if len(w) == 0 or max_windows <= 0 or w.dtype.kind != "f":
+        raise ExportError("calibration requires nonempty float windows and a positive limit")
     if not np.isfinite(w).all():
         raise ExportError("calibration windows contain NaN or Inf")
     if np.abs(w).max() > 1.0 + 1e-6:
@@ -240,6 +242,8 @@ def percentile_abs(chunks: list[np.ndarray], pct: float) -> float:
 
 def activation_scales(weights: dict, windows: np.ndarray, pct: float, input_scale: str) -> dict:
     """`s_in, s1, s2, s3, sG, sZ` from the calibration windows (spec 2.2)."""
+    if not 0 < pct <= 100:
+        raise ExportError("calibration percentile must be in (0, 100]")
     chunks: dict[str, list] = {k: [] for k in ("x", "a1", "a2", "a3", "gap", "logits")}
     for t in float_forward_batched(weights, windows):
         for k in chunks:
@@ -476,12 +480,14 @@ def main() -> int:
             return 0
         if args.calib:
             windows, source = load_calibration(args.calib, args.max_windows, args.seed), f"real windows: {args.calib}"
-        elif args.synthetic_calib:
+        elif args.synthetic_calib is not None:
+            if args.synthetic_calib <= 0:
+                ap.error("--synthetic-calib must be positive")
             windows, source = synthetic_windows(args.synthetic_calib, args.seed), "SYNTHETIC (stand-in for real windows)"
         else:
             ap.error("give --calib windows.npy (real) or --synthetic-calib N (provisional)")
         report = build(Path(args.model), windows, source, args.percentile, args.input_scale, Path(args.out))
-    except ExportError as exc:
+    except (ExportError, WeightsFormatError, ValueError, KeyError, OSError, AssertionError) as exc:
         print(f"EXPORT FAILED: {exc}", file=sys.stderr)
         return 1
     print_summary(report)
