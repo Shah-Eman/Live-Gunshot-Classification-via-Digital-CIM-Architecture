@@ -373,6 +373,51 @@ These checks are required for the tile model and the RTL. The full test list liv
 
 The hand-computed, cycle-by-cycle example is in §7.
 
+### 4.7 Multiple bit-planes per cycle (D25)
+
+Sections 4.1–4.6 describe the BPC=1 reference. Let b = BPC ∈ {1, 2, 4, 8}.
+For physical clock j = 0 … (8/b)−1, broadcast planes jb through jb+b−1 together
+to the same resident weights. Each column has b parallel instances of the §4.3
+plane sum. Use the **absolute** bit index k, including in the last group.
+
+```text
+T = 0
+for j = 0 .. (8/b)-1:
+    for lane = 0 .. b-1 in parallel:
+        k = j*b + lane
+        P[k] = sum over r of W[c][r] * bit_k(x[r])
+        term[lane] = P[k] * 2^k  if k < 7  else  -P[k] * 128
+    delta = sum over lanes of term[lane]
+    T = T + delta
+psum_q[c] = T
+```
+
+There is exactly one T update per clock. Every group runs, including groups
+with zero bits. Only plane 7 is subtracted. Preserve signed 12-bit P and
+sign-extend before scaling. Use at least 20 signed bits for each shifted
+term, group reduction and T (§6.4). For any subset of distinct planes, the
+selected bits of one activation represent a value in [−128,127], so the
+absolute column sum is at most 16 × 128 × 128 = 262,144. No group rounds
+or saturates. Bias and requantization remain outside the tile (§5.3).
+
+| BPC | Planes on successive clocks | Clocks per chunk |
+|---:|---|---:|
+| 1 | 0, 1, 2, 3, 4, 5, 6, 7 | 8 |
+| 2 | (0,1), (2,3), (4,5), (6,7) | 4 |
+| 4 | (0–3), (4–7) | 2 |
+| 8 | (0–7) | 1 |
+
+**Equivalence.** After clock j, T equals the serial accumulator after plane
+(j+1)b−1. The groups partition the eight signed terms of §4.3 without changing
+any coefficient. Thus every BPC produces the same signed dot product. The
+clock reduction applies to the chunk. Memory delivery and output scheduling
+can still limit engine throughput.
+
+**Hand check for §7, column 0.** With BPC=2, the four deltas are
+2−2 = 0, 8+32 = 40, 64+128 = 192 and 256−1024 = −768. The successive
+T values are 0, 40, 232 and −536, equal to serial planes 1, 3, 5 and 7.
+Check both the grouped boundaries and the final result against NumPy.
+
 ## 5. Layer types
 
 This section defines every layer of the starting 1D-CNN (runbook Step 2.4) as plain integer operations. It uses the

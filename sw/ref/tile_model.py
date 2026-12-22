@@ -20,7 +20,7 @@ output channel. So the golden answer is the runbook's numpy `W.T @ a`.
 The spec writes the same weight as `W[c][r]` (column first); that is this
 array's `W[r, c]`. See `docs/arith_spec.md` 4.1.
 
-Schedule (spec 4.4), for every column at the same time::
+BPC=1 schedule (spec 4.4), for every column at the same time::
 
     T = 0                                  # cleared at the start of every chunk
     for b in 0..7:                         # LSB first, one bit-plane per cycle
@@ -38,9 +38,10 @@ spec                                   code
 4.3  AND of weight with activation bit `and_mask`
 4.3  column sum P_b[c]                 `adder_tree`
 4.4  T += P << b, T -= P << 7          `shift_term`, `CimTile.step`
-4.4  T cleared per chunk, 8 cycles     `CimTile.clear`, `CimTile.run`
+4.4  BPC=1: clear T, 8 cycles         `CimTile.clear`, `CimTile.run`
 4.5  signed shift is multiply by 2^b   `shift_term` (uses `*`, never `<<` on P)
 4.6  P, T never leave their widths    `_check_width` (P: 12 bit; term, T: 20 bit)
+4.7  Group planes into 8/BPC cycles    `_group_planes`, `_cycle`, `CimTile.step`
 6.4  P 12 bits, term and T 20 bits     `P_BITS`, `T_BITS`
 =====================================  ==============================================
 
@@ -48,12 +49,8 @@ Rules this file follows (spec 1.1 and runbook Step 1.3):
 
 * Integers only. Every array is int64 inside the datapath (spec 3.2 and 4.5:
   never a narrow dtype, so nothing can wrap). Floats are rejected at the door.
-* All 8 cycles always run, whatever the data (the cycle count is data
-  independent, spec 4.4).
-* `BPC` (bit-planes per cycle) is a parameter, but only `BPC = 1` exists. The
-  values 2, 4, 8 are added in Step 2.5 with the spec addendum 4.7 (Decision
-  D24); asking for them now raises `NotImplementedError`, never a silent
-  wrong answer.
+* The eight planes run in 8/BPC clocks independently of data. Section 4.7
+  (D25) groups 1, 2, 4 or 8 consecutive planes into each clock.
 
 Two ways to use it
 ------------------
@@ -95,8 +92,7 @@ T_BITS = 20             # tile accumulator, signed (spec 6.4: |T| <= 262,144)
 
 INT8_MIN, INT8_MAX = -128, 127
 
-SUPPORTED_BPC = (1,)
-_FUTURE_BPC = (2, 4, 8)
+SUPPORTED_BPC = (1, 2, 4, 8)
 
 
 class TileOverflowError(AssertionError):
@@ -144,10 +140,6 @@ def _check_bpc(bpc: int) -> None:
         raise TypeError(f"BPC must be an integer, got {bpc!r} ({type(bpc).__name__})")
     if bpc in SUPPORTED_BPC:
         return
-    if bpc in _FUTURE_BPC:
-        raise NotImplementedError(
-            f"BPC={bpc} is added in runbook Step 2.5 together with the spec "
-            f"addendum 4.7 (Decision D24). Only BPC=1 (spec section 4) exists now.")
     raise ValueError(f"BPC must be one of 1, 2, 4, 8; got {bpc!r}")
 
 
@@ -215,15 +207,35 @@ TermFn = Callable[[np.ndarray, int], np.ndarray]
 
 
 # --------------------------------------------------------------------------
-# Per-cycle record (what the RTL waveform is compared against, spec 8.3)
-# --------------------------------------------------------------------------
+def _group_planes(a, first, bpc):
+    if bpc == 1:
+        return bit_plane(a, first)
+    return np.stack([bit_plane(a, b) for b in range(first, first + bpc)])
+
+
+def _cycle(W, planes, first, bpc, p_bits, t_bits, term_fn):
+    """Evaluate parallel lanes at their absolute bit positions before updating T."""
+    sums = []
+    delta = None
+    for lane in range(bpc):
+        plane = planes if bpc == 1 else planes[lane]
+        P = adder_tree(and_mask(W, plane))
+        _check_width("P", P, p_bits)
+        term = term_fn(P, first + lane)
+        _check_width("term", term, t_bits)
+        sums.append(P)
+        delta = term if delta is None else delta + term
+    _check_width("group term", delta, t_bits)
+    return (sums[0] if bpc == 1 else np.stack(sums)), delta
+
+
 @dataclass(frozen=True)
 class CycleRecord:
-    """Everything visible on one bit-cycle."""
-    cycle: int            # 0..7, the position in the schedule
-    bit_index: int        # b: which bit-plane was broadcast
-    plane: np.ndarray     # (ROWS,)  bit b of every activation, 0/1
-    P: np.ndarray         # (COLS,)  column sums of the masked weights
+    """Lane axis is omitted at BPC=1 for compatibility with the serial trace."""
+    cycle: int            # physical clock j in [0, 8/BPC)
+    bit_index: int        # lowest bit j*BPC
+    plane: np.ndarray     # (BPC, ROWS) or (ROWS,)
+    P: np.ndarray         # (BPC, COLS) or (COLS,)
     term: np.ndarray      # (COLS,)  signed value added to T this cycle
     T: np.ndarray         # (COLS,)  accumulator after this cycle
 
@@ -232,10 +244,10 @@ class CycleRecord:
 # The stateful, cycle-level tile
 # --------------------------------------------------------------------------
 class CimTile:
-    """16 x 16 weight-stationary bit-serial tile, one bit-plane per cycle.
+    """16 x 16 weight-stationary bit-serial tile with 1, 2, 4 or 8 planes per cycle.
 
     Ports mirror the RTL (runbook Step 3.1): a weight-load port, a clear, and a
-    per-cycle step that takes a bit-plane of the 16 activations plus the bit
+    per-cycle step that takes consecutive planes of 16 activations and the first bit
     index. Weights stay put between dot products; only activations move.
 
     Typical use::
@@ -245,11 +257,13 @@ class CimTile:
         psum = tile.run(a)               # (16,) int64, == W.T @ a
         for rec in tile.trace: ...       # the 8 CycleRecords of that run
 
-    or, cycle by cycle, as a controller would::
+    or, for a four-cycle BPC=2 dot product::
 
-        tile.clear()
-        for b in range(8):
-            rec = tile.step(bit_plane(a64, b), b)
+        tile = CimTile(bpc=2)
+        tile.load_weights(W)
+        planes = bit_planes(a.astype(np.int64))
+        for b in range(0, 8, 2):
+            rec = tile.step(planes[b:b+2], b)
         psum = tile.result
 
     `p_bits`, `t_bits` and `term_fn` exist so the tests can narrow a register
@@ -259,7 +273,8 @@ class CimTile:
     def __init__(self, bpc: int = 1, *, p_bits: int = P_BITS, t_bits: int = T_BITS,
                  term_fn: TermFn = shift_term):
         _check_bpc(bpc)
-        self.bpc = bpc
+        self.bpc = int(bpc)
+        self.cycles_per_dot = ABITS // self.bpc
         self._p_bits = p_bits
         self._t_bits = t_bits
         self._term_fn = term_fn
@@ -297,20 +312,20 @@ class CimTile:
 
     @property
     def valid(self) -> bool:
-        """True once all 8 bit-cycles of the current chunk have run."""
-        return self._next_bit == CYCLES_PER_DOT
+        """True once all scheduled cycles of the current chunk have run."""
+        return self._next_bit == ABITS
 
     @property
     def cycle(self) -> int:
-        """How many bit-cycles of the current chunk have run (0..8)."""
-        return self._next_bit
+        """Physical cycles completed in this chunk."""
+        return self._next_bit // self.bpc
 
     @property
     def result(self) -> np.ndarray:
-        """psum[c] for the 16 columns. Only readable after the 8th cycle."""
+        """psum[c] for the 16 columns. Only readable after the last cycle."""
         if not self.valid:
             raise TileScheduleError(
-                f"result read after {self._next_bit} of {CYCLES_PER_DOT} bit-cycles")
+                f"result read after {self.cycle} of {self.cycles_per_dot} bit-cycles")
         return self._T.copy()
 
     @property
@@ -320,16 +335,10 @@ class CimTile:
 
     # -- one clock cycle --------------------------------------------------
     def step(self, plane, bit_index: int) -> CycleRecord:
-        """Run one bit-cycle: AND mask, column adder tree, shift-accumulate.
+        """Consume one group, ordered from the lowest bit to the highest.
 
-        `plane` is bit `bit_index` of the 16 activations (16 values, 0 or 1),
-        which is what the RTL receives. The schedule is fixed: bit_index must be
-        0, 1, ..., 7 in that order, after `clear()`.
-
-        Planned change (Step 2.5, D24): with BPC > 1 a cycle takes BPC
-        bit-planes at once, so `plane` becomes shape (BPC, ROWS) and
-        `bit_index` the lowest bit of the group. Code built on `step()` before
-        then (Step 2.2) should go through `run()` where it can.
+        At BPC=1 pass shape (ROWS,). Otherwise pass (BPC, ROWS).
+        bit_index is the first plane, advancing by BPC on every clock.
         """
         if self._W is None:
             raise TileScheduleError("no weights loaded")
@@ -338,21 +347,19 @@ class CimTile:
         if bit_index != self._next_bit:
             raise TileScheduleError(
                 f"bit-cycles run LSB first: expected bit {self._next_bit}, got {bit_index}")
-        plane64 = _as_int64("bit-plane", plane, 0, 1, (ROWS,))
-        if plane64.ndim != 1:
-            raise ValueError(f"bit-plane must have shape ({ROWS},), got {plane64.shape}")
-
-        P = adder_tree(and_mask(self._W, plane64))
-        _check_width("P", P, self._p_bits)
-        term = self._term_fn(P, bit_index)
-        _check_width("term", term, self._t_bits)
+        shape = (ROWS,) if self.bpc == 1 else (self.bpc, ROWS)
+        plane64 = _as_int64("bit-plane", plane, 0, 1, shape)
+        if plane64.shape != shape:
+            raise ValueError(f"bit-plane must have shape {shape}, got {plane64.shape}")
+        P, term = _cycle(self._W, plane64, self._next_bit, self.bpc,
+                         self._p_bits, self._t_bits, self._term_fn)
         T = self._T + term
         _check_width("T", T, self._t_bits)
 
-        rec = CycleRecord(cycle=self._next_bit, bit_index=bit_index, plane=plane64.copy(),
+        rec = CycleRecord(cycle=self.cycle, bit_index=self._next_bit, plane=plane64.copy(),
                           P=P.copy(), term=term.copy(), T=T.copy())
         self._T = T
-        self._next_bit += 1
+        self._next_bit += self.bpc
         self._trace.append(rec)
         self.total_cycles += 1
         if self.valid:
@@ -364,14 +371,14 @@ class CimTile:
         """Clear, broadcast the 8 bit-planes of `a` LSB first, return psum.
 
         `a` is 16 int8 activations, one per row. Returns an int64 array of 16
-        column results equal to `W.T @ a`. The 8 records are in `self.trace`.
+        column results equal to `W.T @ a`. The 8/BPC records are in `self.trace`.
         """
         a64 = _as_int64("activations", a, INT8_MIN, INT8_MAX, (ROWS,))
         if a64.ndim != 1:
             raise ValueError(f"activations must have shape ({ROWS},), got {a64.shape}")
         self.clear()
-        for b in range(CYCLES_PER_DOT):
-            self.step(bit_plane(a64, b), b)
+        for b in range(0, ABITS, self.bpc):
+            self.step(_group_planes(a64, b, self.bpc), b)
         return self.result
 
 
@@ -386,11 +393,12 @@ def bitserial_dot(W, a, *, bpc: int = 1, p_bits: int = P_BITS, t_bits: int = T_B
     Returns psum, shape (..., COLS), int64.
 
     With `trace=True` returns `(psum, tr)` where `tr` is a dict of stacked
-    per-cycle arrays, cycle axis first: `plane` (8, ..., ROWS) and `P`, `term`,
-    `T` (8, ..., COLS). Entry `b` is exactly what `CimTile.step` records on
-    cycle `b`.
+    per-cycle arrays. The first axis has length 8/BPC. For BPC>1,
+    plane and P have a second axis of BPC lanes before any batch axes.
+    term and T each hold one (..., COLS) value per physical cycle.
     """
     _check_bpc(bpc)
+    bpc = int(bpc)
     W64 = _as_int64("weights", W, INT8_MIN, INT8_MAX, (ROWS, COLS))
     a64 = _as_int64("activations", a, INT8_MIN, INT8_MAX, (ROWS,))
     if W64.shape[:-2] != a64.shape[:-1]:
@@ -399,12 +407,9 @@ def bitserial_dot(W, a, *, bpc: int = 1, p_bits: int = P_BITS, t_bits: int = T_B
 
     T = np.zeros(a64.shape[:-1] + (COLS,), dtype=np.int64)
     planes, Ps, terms, Ts = [], [], [], []
-    for b in range(CYCLES_PER_DOT):
-        plane = bit_plane(a64, b)
-        P = adder_tree(and_mask(W64, plane))
-        _check_width("P", P, p_bits)
-        term = term_fn(P, b)
-        _check_width("term", term, t_bits)
+    for b in range(0, ABITS, bpc):
+        plane = _group_planes(a64, b, bpc)
+        P, term = _cycle(W64, plane, b, bpc, p_bits, t_bits, term_fn)
         T = T + term
         _check_width("T", T, t_bits)
         if trace:
