@@ -1,5 +1,5 @@
 # Makefile for CIM FYP project
-# Targets: calib_windows, quantize, quantize_provisional, verify_model_int, explain_conv1,
+# Targets: emit_quick, test_vectors, calib_windows, quantize, quantize_provisional, verify_model_int, explain_conv1,
 #          test_py, tile_demo, model_table, train_quick, step16_checks, sim, synth, bit, clean
 # Usage:   make test_py                  (Python tests, no tools needed beyond numpy)
 #          make tile_demo                (print the spec section 7 worked example)
@@ -39,6 +39,7 @@ RTL := $(RTL_CORE) $(RTL_BOARD)
 test_py:
 	$(PYTHON) -m unittest discover -s sw/ref -p 'test_*.py' -v
 	$(PYTHON) -m unittest discover -s sw/quant -p 'test_*.py' -v
+	$(MAKE) test_vectors
 
 # Print the arith_spec.md section 7 worked example, cycle by cycle
 tile_demo:
@@ -102,6 +103,17 @@ train_quick:
 # Quantization and the integer reference (Step 1.3)
 # ------------------------------------------------------------------
 CALIB ?= sw/quant/calib_windows.npy
+
+# Step 1.5. Testbench files only.
+.PHONY: emit_quick test_vectors
+VECTOR_OUT ?= build/vectors/quick
+VECTOR_MODEL ?= sw/quant/model_int.npz
+VECTOR_WINDOWS ?= $(wildcard $(CALIB))
+emit_quick:
+	$(PYTHON) sw/vectors/emit.py --model "$(VECTOR_MODEL)" --out "$(VECTOR_OUT)" $(if $(VECTOR_WINDOWS),--windows "$(VECTOR_WINDOWS)")
+
+test_vectors:
+	$(PYTHON) -m unittest discover -s sw/vectors -p 'test_*.py' -v
 
 # Real calibration windows (needs the dataset and Keras, like train_quick)
 calib_windows:

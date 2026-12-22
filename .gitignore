@@ -43,3 +43,6 @@ sw/quant/calib_windows*.npy
 
 # Windows download metadata
 *:Zone.Identifier
+
+# Regenerable testbench memory images
+/build/vectors/
