@@ -1,10 +1,28 @@
 # Step 3.1 • CIM tile design review
 
-[Editable five-sheet drawing](diagrams/tile_datapath.drawio) · [Arithmetic §4](arith_spec.md) · [RTL rules](rtl_rules.md) · [Test logs](../results/step31/)
+[Complete PDF](diagrams/CIM_Step_3_1.pdf) · [Editable 15-sheet drawing](diagrams/tile_datapath.drawio) · [Arithmetic §4](arith_spec.md) · [RTL rules](rtl_rules.md) · [Test logs](../results/step31/)
 
-Start with sheet 5. The parent supplies a slot, a group index and activation bits. A valid request for the expected group of a loaded slot advances all 16 columns on the same rising edge. An output is one **chunk** of 16 input rows. Combining chunks, adding bias, requantization and layer scheduling belong to the engine.
+Start with sheet 01 for the RTL hierarchy or sheet 07 for the complete signal path. The parent supplies a slot, a group index and activation bits. A valid request for the expected group of a loaded slot advances all 16 columns on the same rising edge. An output is one **chunk** of 16 input rows. Combining chunks, adding bias, requantization and layer scheduling belong to the engine.
 
 ![Controller and datapath connections](diagrams/tile_combined.svg)
+
+## Sheet index
+
+| Sheet | Drawing | RTL or verification source |
+|---|---|---|
+|01|[Module hierarchy](diagrams/tile_hierarchy.svg)|Only cim_tile, weight_store and adder_tree are module definitions.|
+|02|[Bank selection and byte routing](diagrams/tile_array.svg)|Each bank implements its own row comparison. Shared ports are named at the top.|
+|03|[Two-lane column](diagrams/tile_datapath.svg)|col[c] and lane[l] are generated scopes.|
+|04|[Adder tree](diagrams/column.svg)|The masks precede the module boundary.|
+|05|[Local state transitions](diagrams/tile_fsm.svg)|Phase labels describe busy and next_q at BPC = 2. There is no extra DONE clock.|
+|06|[Control registers](diagrams/tile_control.svg)|The two feedback paths check slot and expected index. Named signals also connect enables and synchronous reset.|
+|07|[Combined tile](diagrams/tile_combined.svg)|The parent supplies a_bits, bit_idx and slot.|
+|08|[Lane replication](diagrams/tile_bpc.svg)|BPC is fixed at elaboration.|
+|09|[Timing comparison](diagrams/tile_timing.svg)|The first four schedules use one signed vector.|
+|10|[Preload and recovery](diagrams/tile_stalls.svg)|[Slot test](../tb/slot_test.sv) edge numbering starts with the reset tick.|
+|11–15|[BPC 1](diagrams/trace_bpc1.svg) · [2](diagrams/trace_bpc2.svg) · [4](diagrams/trace_bpc4.svg) · [8](diagrams/trace_bpc8.svg) · [Stall](diagrams/trace_stall.svg)|The full timing sheets use the same five WaveDrom JSON sources as the replay below.|
+
+The drawings describe RTL revision 79237f8. The sheets use R = C = 16, DEPTH = 60 and BPC = 2 unless labeled otherwise. The slot test also instantiates an independent registered tree. It is outside the tile.
 
 ## From one write to 16 outputs
 
@@ -56,12 +74,12 @@ In the [stall example](diagrams/timing_stall.json), the third request is absent.
 
 | Sheet | RTL location | Checked relationship |
 |---|---|---|
-| 1 | [cim_tile](../rtl/core/cim_tile.sv#L45-L68) | k is 3 bits. P is signed 12. Shift, negation, delta, feedback and t_q are signed 20. Output slices start at 20c. |
-| 2 | [adder_tree](../rtl/core/adder_tree.sv#L8-L24) | Heap nodes reduce 16 signed bytes through 8, 4, 2, 1 additions at widths 9, 10, 11, 12. PIPE=0 bypasses pipe_q. Standalone PIPE=1 adds a registered output. |
-| 3 | [weight_store](../rtl/core/weight_store.sv#L12-L41) | 16 banks of 60 × 128 bits. Shared 6-bit read address, separate 6-bit write address, 4-bit row select. The 2,048-bit read bus routes fixed column bytes. |
-| 4 | [control](../rtl/core/cim_tile.sv#L19-L44) | slot_q, next_q, busy and psum_valid widths are 6, 3, 1 and 1. Only psum_valid updates unconditionally outside reset. Ready also requires the slot range check. |
-| 5 | [ports](../rtl/core/cim_tile.sv#L1-L14) | wr_accept drives we. ready feeds admission. group_accept enables all accumulators. psum_q is 320 bits and valid is registered. |
-| Timing | [WaveDrom replay](../tb/check_tile_timing.py) | Inputs drive the RTL. Assertions compare group acceptance and delta before the edge, then next index, busy, valid and column 0 after it. |
+| 03 | [cim_tile](../rtl/core/cim_tile.sv#L45-L68) | k is 3 bits. P is signed 12. Shift, negation, delta, feedback and t_q are signed 20. Output slices start at 20c. |
+| 04 | [adder_tree](../rtl/core/adder_tree.sv#L8-L24) | Heap nodes reduce 16 signed bytes through 8, 4, 2, 1 additions at widths 9, 10, 11, 12. PIPE=0 bypasses pipe_q. Standalone PIPE=1 adds a registered output. |
+| 02 | [weight_store](../rtl/core/weight_store.sv#L12-L41) | 16 banks of 60 × 128 bits. Shared 6-bit read address, separate 6-bit write address, 4-bit row select. The 2,048-bit read bus routes fixed column bytes. |
+| 05–06 | [control](../rtl/core/cim_tile.sv#L19-L44) | slot_q, next_q, busy and psum_valid widths are 6, 3, 1 and 1. Only psum_valid updates unconditionally outside reset. Ready also requires the slot range check. |
+| 07 | [ports](../rtl/core/cim_tile.sv#L1-L14) | wr_accept drives we. ready feeds admission. group_accept enables all accumulators. psum_q is 320 bits and valid is registered. |
+| 09–15 | [WaveDrom replay](../tb/check_tile_timing.py) | Inputs drive the RTL. Assertions compare group acceptance and delta before the edge, then next index, busy, valid and column 0 after it. |
 
 The local control drawing expands logic within cim_tile and weight_store. It introduces no separate controller module. The full engine FSM belongs to Step 3.2. This author review leaves the independent human drawing check open. Resource mapping, latch timing, synthesis and physical sign-off remain unverified.
 
