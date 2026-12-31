@@ -1,0 +1,29 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '<python>/lib/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '~/.local/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at <python>/bin/python3.12
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1797909229
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from ~/.local/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Verilator version 5.54
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_cim_tile.compare (1/1)
+ 20620.00ns INFO     cocotb.matrix                      All 12 instances passed 169 vectors
+140620.00ns INFO     cocotb.matrix                      All 12 instances passed 1169 vectors
+260620.00ns INFO     cocotb.matrix                      All 12 instances passed 2169 vectors
+380620.00ns INFO     cocotb.matrix                      All 12 instances passed 3169 vectors
+500620.00ns INFO     cocotb.matrix                      All 12 instances passed 4169 vectors
+620620.00ns INFO     cocotb.matrix                      All 12 instances passed 5169 vectors
+740620.00ns INFO     cocotb.matrix                      All 12 instances passed 6169 vectors
+860620.00ns INFO     cocotb.matrix                      All 12 instances passed 7169 vectors
+980620.00ns INFO     cocotb.matrix                      All 12 instances passed 8169 vectors
+1100620.00ns INFO     cocotb.matrix                      All 12 instances passed 9169 vectors
+1220620.00ns INFO     cocotb.matrix                      All 12 instances passed 10169 vectors
+1220620.00ns INFO     cocotb.regression                  test_cim_tile.compare passed
+1220620.00ns INFO     cocotb.regression                  **************************************************************************************
+                                                        ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **************************************************************************************
+                                                        ** test_cim_tile.compare          PASS     1220620.00         260.83       4679.68  **
+                                                        **************************************************************************************
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0            1220620.00         260.84       4679.62  **
+                                                        **************************************************************************************
+- (null):0: Verilog $finish
