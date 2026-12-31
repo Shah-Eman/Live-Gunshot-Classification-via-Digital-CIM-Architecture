@@ -2,7 +2,7 @@
 
 [Complete PDF](diagrams/CIM_Step_3_1.pdf) · [Editable 15-sheet drawing](diagrams/tile_datapath.drawio) · [Arithmetic §4](arith_spec.md) · [RTL rules](rtl_rules.md) · [Test logs](../results/step31/)
 
-Start with sheet 01 for the RTL hierarchy or sheet 07 for the complete signal path. The parent supplies a slot, a group index and activation bits. A valid request for the expected group of a loaded slot advances all 16 columns on the same rising edge. An output is one **chunk** of 16 input rows. Combining chunks, adding bias, requantization and layer scheduling belong to the engine.
+Start with [sheet 03, the CIM tile datapath](diagrams/tile_datapath.svg). Sheet 04 expands the reduction tree, sheet 06 shows the controller and sheet 07 connects them. Dots mark junctions. D and Q label register inputs and outputs. EN is the update enable. SR is the synchronous active-low reset input. The parent supplies a slot, a group index and activation bits. A valid request for the expected group of a loaded slot advances all 16 columns on the same rising edge. An output is one **chunk** of 16 input rows. Combining chunks, adding bias, requantization and layer scheduling belong to the engine.
 
 ![Controller and datapath connections](diagrams/tile_combined.svg)
 
@@ -12,10 +12,10 @@ Start with sheet 01 for the RTL hierarchy or sheet 07 for the complete signal pa
 |---|---|---|
 |01|[Module hierarchy](diagrams/tile_hierarchy.svg)|Only cim_tile, weight_store and adder_tree are module definitions.|
 |02|[Bank selection and byte routing](diagrams/tile_array.svg)|Each bank implements its own row comparison. Shared ports are named at the top.|
-|03|[Two-lane column](diagrams/tile_datapath.svg)|col[c] and lane[l] are generated scopes.|
+|03|[CIM tile datapath](diagrams/tile_datapath.svg)|col[c] and lane[l] are generated scopes.|
 |04|[Adder tree](diagrams/column.svg)|The masks precede the module boundary.|
 |05|[Local state transitions](diagrams/tile_fsm.svg)|Phase labels describe busy and next_q at BPC = 2. There is no extra DONE clock.|
-|06|[Control registers](diagrams/tile_control.svg)|The two feedback paths check slot and expected index. Named signals also connect enables and synchronous reset.|
+|06|[Local controller schematic](diagrams/tile_control.svg)|The two feedback paths check slot and expected index. Named signals also connect enables and synchronous reset.|
 |07|[Combined tile](diagrams/tile_combined.svg)|The parent supplies a_bits, bit_idx and slot.|
 |08|[Lane replication](diagrams/tile_bpc.svg)|BPC is fixed at elaboration.|
 |09|[Timing comparison](diagrams/tile_timing.svg)|The first four schedules use one signed vector.|
